@@ -6,7 +6,7 @@ quarkus:
     disabled: true
 
   http:
-    port: 8092
+    port: 8093
 
   datasource:
     db-kind: postgresql
@@ -29,7 +29,7 @@ quarkus:
 
   rest-client:
     acquirer-api:
-      url: http://localhost:8092
+      url: http://localhost:8093
       connect-timeout: 2000
       read-timeout: 3000
 

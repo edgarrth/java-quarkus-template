@@ -20,7 +20,7 @@ CREATE TABLE payments (
     merchant_id UUID NOT NULL REFERENCES merchants(id),
     payment_method_id UUID NOT NULL REFERENCES payment_methods(id),
     amount NUMERIC(14,2) NOT NULL,
-    currency CHAR(3) NOT NULL,
+    currency VARCHAR(3) NOT NULL,
     status VARCHAR(30) NOT NULL,
     authorization_code VARCHAR(100),
     reason VARCHAR(500),

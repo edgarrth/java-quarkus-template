@@ -131,19 +131,19 @@ mvn quarkus:dev
 La API queda en:
 
 ```text
-http://localhost:8092
+http://localhost:8093
 ```
 
 Dev UI:
 
 ```text
-http://localhost:8092/q/dev-ui
+http://localhost:8093/q/dev-ui
 ```
 
 Swagger UI:
 
 ```text
-http://localhost:8092/q/swagger-ui
+http://localhost:8093/q/swagger-ui
 ```
 
 # Probar autorización de pago
