@@ -1,6 +1,7 @@
 package com.axiz.template.payments.adapter.out.persistence.repository;
 
 import com.axiz.template.payments.adapter.out.persistence.entity.PaymentEntity;
+import com.axiz.template.payments.adapter.out.persistence.mapper.PaymentMapper;
 import com.axiz.template.payments.application.port.out.PaymentRepository;
 import com.axiz.template.payments.domain.model.Money;
 import com.axiz.template.payments.domain.model.Payment;
@@ -15,24 +16,27 @@ import java.util.UUID;
 public class PanachePaymentRepository implements PaymentRepository {
 
     private final PaymentEntityRepository repository;
+    private final PaymentMapper mapper;
 
     @Inject
-    public PanachePaymentRepository(PaymentEntityRepository repository) {
+    public PanachePaymentRepository(PaymentEntityRepository repository, PaymentMapper mapper) {
         this.repository = repository;
+        this.mapper = mapper;
     }
 
     @Override
     public Payment save(Payment payment) {
-        var entity = toEntity(payment);
+        var entity = mapper.toEntity(payment);
         repository.persist(entity);
-        return toDomain(entity);
+        return mapper.toDomain(entity);
     }
 
     @Override
     public Optional<Payment> findById(UUID paymentId) {
-        return repository.findByIdOptional(paymentId).map(this::toDomain);
+        return repository.findByIdOptional(paymentId).map(mapper::toDomain);
     }
 
+    /*
     private PaymentEntity toEntity(Payment payment) {
         var entity = new PaymentEntity();
         entity.id = payment.id();
@@ -61,4 +65,6 @@ public class PanachePaymentRepository implements PaymentRepository {
                 entity.updatedAt
         );
     }
+    */
+
 }
