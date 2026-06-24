@@ -10,8 +10,10 @@ import com.axiz.template.payments.domain.event.PaymentAuthorizedEvent;
 import com.axiz.template.payments.domain.model.Money;
 import com.axiz.template.payments.domain.model.Payment;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
 
+import java.time.Clock;
 import java.time.OffsetDateTime;
 
 @ApplicationScoped
@@ -19,11 +21,14 @@ public class AuthorizePaymentService implements AuthorizePaymentUseCase {
     private final PaymentRepository paymentRepository;
     private final AcquirerGateway acquirerGateway;
     private final PaymentEventPublisher eventPublisher;
+    private final Clock clock;
 
-    public AuthorizePaymentService(PaymentRepository paymentRepository, AcquirerGateway acquirerGateway, PaymentEventPublisher eventPublisher) {
+    @Inject
+    public AuthorizePaymentService(PaymentRepository paymentRepository, AcquirerGateway acquirerGateway, PaymentEventPublisher eventPublisher, Clock clock) {
         this.paymentRepository = paymentRepository;
         this.acquirerGateway = acquirerGateway;
         this.eventPublisher = eventPublisher;
+        this.clock = clock;
     }
 
     @Override
@@ -41,15 +46,9 @@ public class AuthorizePaymentService implements AuthorizePaymentUseCase {
 
         var saved = paymentRepository.save(payment);
         if (saved.status().name().equals("AUTHORIZED")) {
-            eventPublisher.publish(new PaymentAuthorizedEvent(
-                    saved.id(), saved.merchantId(), saved.money().amount(), saved.money().currency(),
-                    saved.authorizationCode(), OffsetDateTime.now()
-            ));
+            eventPublisher.publish(new PaymentAuthorizedEvent(saved.id(), saved.merchantId(), saved.money().amount(), saved.money().currency(), saved.authorizationCode(), OffsetDateTime.now(clock)));
         }
 
-        return new AuthorizePaymentResult(
-                saved.id(), saved.status(), saved.money().amount(), saved.money().currency(),
-                saved.authorizationCode(), saved.reason()
-        );
+        return new AuthorizePaymentResult(saved.id(), saved.status(), saved.money().amount(), saved.money().currency(), saved.authorizationCode(), saved.reason());
     }
 }

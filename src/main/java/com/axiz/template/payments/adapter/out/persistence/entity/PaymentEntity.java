@@ -12,7 +12,7 @@ import java.util.UUID;
 
 @Entity
 @Table(name = "payments")
-public class PaymentEntity extends PanacheEntityBase {
+public class PaymentEntity {
     @Id
     @Column(name = "id", nullable = false)
     public UUID id;

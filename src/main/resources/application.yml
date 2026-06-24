@@ -49,6 +49,9 @@ kafka:
   bootstrap:
     servers: localhost:9092
 
+payments:
+  max-amount: 1000.00
+
 mp:
   messaging:
     outgoing:

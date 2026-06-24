@@ -107,6 +107,12 @@ Desde la raíz del proyecto:
 cd infraestructura
 docker compose up -d
 ```
+exportar java jdk
+
+```bash
+export JAVA_HOME=/usr/lib/jvm/jdk-25.0.3-oracle-x64
+export PATH=$JAVA_HOME/bin:$PATH
+```
 
 Esto levanta:
 
@@ -125,7 +131,7 @@ docker compose down -v
 Desde la raíz del proyecto:
 
 ```bash
-mvn quarkus:dev
+mvn clean quarkus:dev
 ```
 
 La API queda en:

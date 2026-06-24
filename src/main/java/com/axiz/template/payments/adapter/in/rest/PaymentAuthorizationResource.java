@@ -5,6 +5,8 @@ import com.axiz.template.payments.adapter.in.rest.dto.PaymentAuthorizationRespon
 import com.axiz.template.payments.application.port.in.AuthorizePaymentCommand;
 import com.axiz.template.payments.application.port.in.AuthorizePaymentUseCase;
 import io.smallrye.common.annotation.Blocking;
+import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import jakarta.validation.Valid;
 import jakarta.ws.rs.Consumes;
 import jakarta.ws.rs.POST;
@@ -13,12 +15,14 @@ import jakarta.ws.rs.Produces;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 
+@ApplicationScoped
 @Path("/v1/payments/authorizations")
 @Produces(MediaType.APPLICATION_JSON)
 @Consumes(MediaType.APPLICATION_JSON)
 public class PaymentAuthorizationResource {
     private final AuthorizePaymentUseCase authorizePaymentUseCase;
 
+    @Inject
     public PaymentAuthorizationResource(AuthorizePaymentUseCase authorizePaymentUseCase) {
         this.authorizePaymentUseCase = authorizePaymentUseCase;
     }

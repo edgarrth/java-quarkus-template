@@ -4,6 +4,7 @@ import com.axiz.template.payments.adapter.out.client.dto.AcquirerAuthorizationRe
 import com.axiz.template.payments.application.port.out.AcquirerGateway;
 import com.axiz.template.payments.domain.model.Money;
 import jakarta.enterprise.context.ApplicationScoped;
+import jakarta.inject.Inject;
 import org.eclipse.microprofile.faulttolerance.CircuitBreaker;
 import org.eclipse.microprofile.faulttolerance.Retry;
 import org.eclipse.microprofile.faulttolerance.Timeout;
@@ -15,7 +16,9 @@ import java.time.temporal.ChronoUnit;
 public class RestAcquirerGateway implements AcquirerGateway {
     private final AcquirerRestClient restClient;
 
+    @Inject
     public RestAcquirerGateway(@RestClient AcquirerRestClient restClient) {
+
         this.restClient = restClient;
     }
 

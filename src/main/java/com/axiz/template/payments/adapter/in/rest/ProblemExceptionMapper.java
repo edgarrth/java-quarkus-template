@@ -1,11 +1,13 @@
 package com.axiz.template.payments.adapter.in.rest;
 
+import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.validation.ConstraintViolationException;
 import jakarta.ws.rs.core.MediaType;
 import jakarta.ws.rs.core.Response;
 import jakarta.ws.rs.ext.ExceptionMapper;
 import jakarta.ws.rs.ext.Provider;
 
+@ApplicationScoped
 @Provider
 public class ProblemExceptionMapper implements ExceptionMapper<RuntimeException> {
     public record Problem(String type, String title, int status, String detail) {}
