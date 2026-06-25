@@ -15,6 +15,7 @@ import org.eclipse.microprofile.rest.client.inject.RegisterRestClient;
 @Consumes(MediaType.APPLICATION_JSON)
 @Produces(MediaType.APPLICATION_JSON)
 public interface AcquirerRestClient {
+
     @POST
     @Path("/authorizations")
     Uni<AcquirerAuthorizationResponse> authorize(AcquirerAuthorizationRequest request);

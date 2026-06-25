@@ -4,6 +4,7 @@ import com.axiz.template.payments.adapter.out.client.dto.AcquirerAuthorizationRe
 import com.axiz.template.payments.application.port.out.AcquirerGateway;
 import com.axiz.template.payments.application.port.out.AcquirerGateway.AcquirerAuthorization;
 import com.axiz.template.payments.domain.model.Money;
+import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import org.eclipse.microprofile.rest.client.inject.RestClient;
@@ -19,21 +20,15 @@ public class RestAcquirerGateway implements AcquirerGateway {
     }
 
     @Override
-    public AcquirerAuthorization authorize(Money money) {
-        var request = new AcquirerAuthorizationRequest(
-                money.amount(),
-                money.currency()
-        );
+    public Uni<AcquirerAuthorization> authorize(Money money) {
+        var request = new AcquirerAuthorizationRequest(money.amount(), money.currency());
 
-        var response = restClient.authorize(request)
-                .await()
-                .indefinitely();
-
-        return new AcquirerAuthorization(
-                response.approved(),
-                response.authorizationCode(),
-                response.reason()
-        );
+        return restClient.authorize(request)
+                .map(response -> new AcquirerAuthorization(
+                        response.approved(),
+                        response.authorizationCode(),
+                        response.reason()
+                ));
     }
 }
 

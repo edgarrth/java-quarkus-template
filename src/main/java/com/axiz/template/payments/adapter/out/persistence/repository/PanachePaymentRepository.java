@@ -6,8 +6,10 @@ import com.axiz.template.payments.application.port.out.PaymentRepository;
 import com.axiz.template.payments.domain.model.Money;
 import com.axiz.template.payments.domain.model.Payment;
 import com.axiz.template.payments.domain.model.PaymentStatus;
+import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
+import jakarta.transaction.Transactional;
 
 import java.util.Optional;
 import java.util.UUID;
@@ -25,15 +27,20 @@ public class PanachePaymentRepository implements PaymentRepository {
     }
 
     @Override
-    public Payment save(Payment payment) {
-        var entity = mapper.toEntity(payment);
-        repository.persist(entity);
-        return mapper.toDomain(entity);
+    @Transactional
+    public Uni<Payment> save(Payment payment) {
+        return Uni.createFrom().item(() -> {
+            var entity = mapper.toEntity(payment);
+            repository.persist(entity);
+            return mapper.toDomain(entity);
+        });
     }
 
     @Override
-    public Optional<Payment> findById(UUID paymentId) {
-        return repository.findByIdOptional(paymentId).map(mapper::toDomain);
+    public Uni<Optional<Payment>> findById(UUID paymentId) {
+        return Uni.createFrom().item(() ->
+                repository.findByIdOptional(paymentId).map(mapper::toDomain)
+        );
     }
 
     /*

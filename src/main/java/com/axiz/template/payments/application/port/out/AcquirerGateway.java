@@ -1,10 +1,11 @@
 package com.axiz.template.payments.application.port.out;
 
 import com.axiz.template.payments.domain.model.Money;
+import io.smallrye.mutiny.Uni;
 
 public interface AcquirerGateway {
 
-    AcquirerAuthorization authorize(Money money);
+    Uni<AcquirerAuthorization> authorize(Money money);
 
     record AcquirerAuthorization(
             boolean approved,

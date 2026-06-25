@@ -37,14 +37,14 @@ public class Payment {
         return new Payment(id, merchantId, paymentMethodId, money, status, authorizationCode, reason, createdAt, updatedAt);
     }
 
-    public void authorize(String authorizationCode) {
+    public void authorize(String authorizationCode, OffsetDateTime now) {
         this.status = PaymentStatus.AUTHORIZED;
         this.authorizationCode = authorizationCode;
         this.reason = null;
         this.updatedAt = OffsetDateTime.now();
     }
 
-    public void decline(String reason) {
+    public void decline(String reason, OffsetDateTime now) {
         this.status = PaymentStatus.DECLINED;
         this.authorizationCode = null;
         this.reason = reason;

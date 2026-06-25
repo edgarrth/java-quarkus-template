@@ -6,9 +6,9 @@ import com.axiz.template.payments.application.port.in.AuthorizePaymentUseCase;
 import com.axiz.template.payments.application.port.out.AcquirerGateway;
 import com.axiz.template.payments.application.port.out.PaymentEventPublisher;
 import com.axiz.template.payments.application.port.out.PaymentRepository;
-import com.axiz.template.payments.domain.event.PaymentAuthorizedEvent;
 import com.axiz.template.payments.domain.model.Money;
 import com.axiz.template.payments.domain.model.Payment;
+import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
 import jakarta.transaction.Transactional;
@@ -33,22 +33,32 @@ public class AuthorizePaymentService implements AuthorizePaymentUseCase {
 
     @Override
     @Transactional
-    public AuthorizePaymentResult authorize(AuthorizePaymentCommand command) {
-        var money = new Money(command.amount(), command.currency());
-        var payment = Payment.receive(command.merchantId(), command.paymentMethodId(), money);
+    public Uni<AuthorizePaymentResult> authorize(AuthorizePaymentCommand command) {
+        var payment = Payment.receive(
+                command.merchantId(),
+                command.paymentMethodId(),
+                new Money(command.amount(), command.currency())
+        );
 
-        var acquirerAuthorization = acquirerGateway.authorize(money);
-        if (acquirerAuthorization.approved()) {
-            payment.authorize(acquirerAuthorization.authorizationCode());
-        } else {
-            payment.decline(acquirerAuthorization.reason());
-        }
+        return acquirerGateway.authorize(payment.money())
+                .flatMap(acquirerResponse -> {
+                    if (acquirerResponse.approved()) {
+                        payment.authorize(acquirerResponse.authorizationCode(), OffsetDateTime.now(clock));
+                    } else {
+                        payment.decline(acquirerResponse.reason(), OffsetDateTime.now(clock));
+                    }
 
-        var saved = paymentRepository.save(payment);
-        if (saved.status().name().equals("AUTHORIZED")) {
-            eventPublisher.publish(new PaymentAuthorizedEvent(saved.id(), saved.merchantId(), saved.money().amount(), saved.money().currency(), saved.authorizationCode(), OffsetDateTime.now(clock)));
-        }
-
-        return new AuthorizePaymentResult(saved.id(), saved.status(), saved.money().amount(), saved.money().currency(), saved.authorizationCode(), saved.reason());
+                    return paymentRepository.save(payment)
+                            .flatMap(saved -> eventPublisher.publish(saved)
+                                    .replaceWith(saved));
+                })
+                .map(saved -> new AuthorizePaymentResult(
+                        saved.id(),
+                        saved.status(),
+                        saved.money().amount(),
+                        saved.money().currency(),
+                        saved.authorizationCode(),
+                        saved.reason()
+                ));
     }
 }

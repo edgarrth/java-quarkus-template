@@ -1,7 +1,8 @@
 package com.axiz.template.payments.application.port.out;
 
-import com.axiz.template.payments.domain.event.PaymentAuthorizedEvent;
+import com.axiz.template.payments.domain.model.Payment;
+import io.smallrye.mutiny.Uni;
 
 public interface PaymentEventPublisher {
-    void publish(PaymentAuthorizedEvent event);
+    Uni<Void> publish(Payment payment);
 }
