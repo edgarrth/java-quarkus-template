@@ -1,3 +1,4 @@
+
 # Quarkus Payment Processing Template
 
 Template de microservicio **full Quarkus** para una PoC de procesamiento de pagos. Implementa autorización de pagos con arquitectura hexagonal, DDD, REST API, PostgreSQL, Flyway, Panache, REST Client, Fault Tolerance, Kafka, Health, OpenAPI y Docker Compose.

@@ -1,4 +1,4 @@
-package com.axiz.template.payments.infraestucture.config;
+package com.axiz.template.payments.infrastructure.config;
 
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.enterprise.inject.Produces;

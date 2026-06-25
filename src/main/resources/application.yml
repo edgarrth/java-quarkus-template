@@ -58,7 +58,7 @@ mp:
     outgoing:
       payment-events:
         connector: smallrye-kafka
-        topic: payment-events
+        topic: ${PAYMENT_EVENTS_TOPIC:payment-events}
         key:
           serializer: org.apache.kafka.common.serialization.StringSerializer
         value:

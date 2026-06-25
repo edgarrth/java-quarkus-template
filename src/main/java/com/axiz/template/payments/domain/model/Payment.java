@@ -41,14 +41,14 @@ public class Payment {
         this.status = PaymentStatus.AUTHORIZED;
         this.authorizationCode = authorizationCode;
         this.reason = null;
-        this.updatedAt = OffsetDateTime.now();
+        this.updatedAt = now;
     }
 
     public void decline(String reason, OffsetDateTime now) {
         this.status = PaymentStatus.DECLINED;
         this.authorizationCode = null;
         this.reason = reason;
-        this.updatedAt = OffsetDateTime.now();
+        this.updatedAt = now;
     }
 
     public UUID id() { return id; }
