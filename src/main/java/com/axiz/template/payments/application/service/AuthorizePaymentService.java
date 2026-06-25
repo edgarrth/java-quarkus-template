@@ -11,8 +11,6 @@ import com.axiz.template.payments.domain.model.Payment;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
-
 import java.time.Clock;
 import java.time.OffsetDateTime;
 
@@ -32,7 +30,6 @@ public class AuthorizePaymentService implements AuthorizePaymentUseCase {
     }
 
     @Override
-    @Transactional
     public Uni<AuthorizePaymentResult> authorize(AuthorizePaymentCommand command) {
         var payment = Payment.receive(
                 command.merchantId(),

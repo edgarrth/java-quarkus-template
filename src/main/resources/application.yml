@@ -12,8 +12,9 @@ quarkus:
     db-kind: postgresql
     username: payments
     password: payments
-    jdbc:
-      url: jdbc:postgresql://localhost:5432/paymentsdb
+    jdbc: false
+    reactive:
+      url: postgresql://localhost:5432/paymentsdb
 
   hibernate-orm:
     schema-management:

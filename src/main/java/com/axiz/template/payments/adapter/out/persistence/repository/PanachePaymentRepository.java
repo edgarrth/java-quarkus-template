@@ -1,16 +1,12 @@
 package com.axiz.template.payments.adapter.out.persistence.repository;
 
-import com.axiz.template.payments.adapter.out.persistence.entity.PaymentEntity;
 import com.axiz.template.payments.adapter.out.persistence.mapper.PaymentMapper;
 import com.axiz.template.payments.application.port.out.PaymentRepository;
-import com.axiz.template.payments.domain.model.Money;
 import com.axiz.template.payments.domain.model.Payment;
-import com.axiz.template.payments.domain.model.PaymentStatus;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
-import jakarta.transaction.Transactional;
-
+import io.quarkus.hibernate.reactive.panache.Panache;
 import java.util.Optional;
 import java.util.UUID;
 
@@ -27,20 +23,18 @@ public class PanachePaymentRepository implements PaymentRepository {
     }
 
     @Override
-    @Transactional
     public Uni<Payment> save(Payment payment) {
-        return Uni.createFrom().item(() -> {
+        return Panache.withTransaction(() -> {
             var entity = mapper.toEntity(payment);
-            repository.persist(entity);
-            return mapper.toDomain(entity);
+            return repository.persist(entity)
+                    .replaceWith(mapper.toDomain(entity));
         });
     }
 
     @Override
     public Uni<Optional<Payment>> findById(UUID paymentId) {
-        return Uni.createFrom().item(() ->
-                repository.findByIdOptional(paymentId).map(mapper::toDomain)
-        );
+        return repository.findById(paymentId)
+                .map(entity -> Optional.ofNullable(entity).map(mapper::toDomain));
     }
 
     /*

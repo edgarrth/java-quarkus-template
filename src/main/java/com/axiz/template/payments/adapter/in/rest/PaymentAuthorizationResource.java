@@ -5,6 +5,7 @@ import com.axiz.template.payments.adapter.in.rest.dto.PaymentAuthorizationRespon
 import com.axiz.template.payments.application.port.in.AuthorizePaymentCommand;
 import com.axiz.template.payments.application.port.in.AuthorizePaymentResult;
 import com.axiz.template.payments.application.port.in.AuthorizePaymentUseCase;
+import io.smallrye.common.annotation.Blocking;
 import io.smallrye.mutiny.Uni;
 import jakarta.enterprise.context.ApplicationScoped;
 import jakarta.inject.Inject;
